@@ -871,6 +871,36 @@ final class WindowManagerController: WindowTrackerDelegate {
         }
     }
 
+    /// Paused tiling leaves hidden-workspace windows parked offscreen;
+    /// this pulls them back to the center of the focused monitor.
+    func centerParkedWindowsFromMenu() {
+        tracker.perform { self.centerParkedWindows() }
+    }
+
+    private func centerParkedWindows() {
+        guard tilingPaused, state.monitors.indices.contains(state.focusedMonitorIndex),
+              !parkingBounds.isEmpty else { return }
+        let usable = state.monitors[state.focusedMonitorIndex].visibleFrame
+        let offscreen = axWindows.filter { id, ax in
+            parkedWindows.contains(id) || OffscreenParking.isParked(ax.frame, bounds: parkingBounds)
+        }
+        // Small cascade so stacked windows stay individually grabbable.
+        for (index, (id, ax)) in offscreen.sorted(by: { $0.key < $1.key }).enumerated() {
+            let current = ax.frame.size
+            let size = CGSize(width: min(current.width, usable.width), height: min(current.height, usable.height))
+            let step = CGFloat(index % 10) * 24
+            let origin = CGPoint(
+                x: min(usable.midX - size.width / 2 + step, usable.maxX - size.width),
+                y: min(usable.midY - size.height / 2 + step, usable.maxY - size.height)
+            )
+            animator.cancel(id)
+            parkedWindows.remove(id)
+            snapBackAttempts.removeValue(forKey: id)
+            _ = ax.setFrame(AXFrame(origin: origin, size: size))
+        }
+        ancreLog("ancre: centered %d parked window(s)", offscreen.count)
+    }
+
     func retile() {
         tracker.rescanWindows()
         tracker.perform { self.applyDisplays(DisplayManager.current()) }

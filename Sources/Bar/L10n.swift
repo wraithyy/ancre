@@ -26,6 +26,7 @@ public enum L10n {
     public static var ignoreApp: String { t("ignore_app") }
     public static var pauseTiling: String { t("pause_tiling") }
     public static var retile: String { t("retile") }
+    public static var centerParkedWindows: String { t("center_parked_windows") }
     public static var adoptWindow: String { t("adopt_window") }
     public static var switcher: String { t("switcher") }
     public static var resumeTiling: String { t("resume_tiling") }
@@ -113,6 +114,7 @@ public enum L10n {
         "ignore_app": "Ignore this app (add to ignore-apps)",
         "pause_tiling": "Pause tiling",
         "retile": "Retile windows",
+        "center_parked_windows": "Bring offscreen windows to center",
         "adopt_window": "Adopt frontmost window",
         "switcher": "Window switcher…",
         "resume_tiling": "Resume tiling",
@@ -175,6 +177,7 @@ public enum L10n {
             "ignore_app": "Ignorovat tuto aplikaci (do ignore-apps)",
             "pause_tiling": "Pozastavit tiling",
             "retile": "Přeskládat okna",
+            "center_parked_windows": "Vrátit okna mimo obrazovku do středu",
             "adopt_window": "Adoptovat aktivní okno",
             "switcher": "Přepínač oken…",
             "resume_tiling": "Obnovit tiling",

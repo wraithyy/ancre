@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var permissionPollTimer: Timer?
     private var onboarding: OnboardingWindow?
     private var pauseItem: NSMenuItem?
+    private var centerParkedItem: NSMenuItem?
     private var scratchpadItem: NSMenuItem?
     private var loginItem: NSMenuItem?
     private var scratchpadVisible = false
@@ -110,6 +111,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             pause.target = self
             menu.addItem(pause)
             pauseItem = pause
+
+            // Only meaningful while paused: tiling would re-park them anyway.
+            let center = NSMenuItem(title: L10n.centerParkedWindows, action: #selector(centerParkedWindows), keyEquivalent: "")
+            center.target = self
+            center.isHidden = !tilingPaused
+            menu.addItem(center)
+            centerParkedItem = center
 
             let retile = NSMenuItem(title: L10n.retile, action: #selector(retile), keyEquivalent: "")
             retile.target = self
@@ -223,6 +231,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         controller?.toggleTilingPause()
     }
 
+    @objc private func centerParkedWindows() {
+        controller?.centerParkedWindowsFromMenu()
+    }
+
     @objc private func retile() {
         controller?.retile()
     }
@@ -276,6 +288,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let controller = WindowManagerController(config: config)
         controller.onTilingPausedChanged = { [weak self] paused in
             self?.pauseItem?.state = paused ? .on : .off
+            self?.centerParkedItem?.isHidden = !paused
             // Paused tiling is visible at a glance: the anchor diamond
             // in the menubar mark turns red.
             self?.tilingPaused = paused
